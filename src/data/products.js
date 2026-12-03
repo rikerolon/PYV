@@ -1,12 +1,8 @@
-// ========================================
-// CATÁLOGO DE PRODUCTOS PYV
-// ========================================
-
 export const CATEGORIES = [
-  { id: 'plantillas', label: 'Plantillas', icon: '👟' },
-  { id: 'antideslizante', label: 'Antideslizante', icon: '🛡️' },
-  { id: 'tintes', label: 'Tintes', icon: '🎨' },
-  { id: 'esmaltes', label: 'Esmaltes', icon: '✨' },
+  { id: 'plantillas', label: 'Plantillas', summary: 'Tres modelos para calzado de uso diario y tenis.' },
+  { id: 'antideslizante', label: 'Antideslizantes', summary: 'Protectores para la suela del calzado.' },
+  { id: 'tintes', label: 'Tintes', summary: 'Opciones para renovar el color del calzado.' },
+  { id: 'esmaltes', label: 'Esmaltes', summary: 'Acabados en negro y café.' },
 ];
 
 // Tallas para calzado adulto
@@ -48,169 +44,63 @@ export const ENAMEL_COLORS = [
   { name: 'Café', hex: '#8B4513' },
 ];
 
-// ========================================
-// PRODUCTOS
-// ========================================
 export const PRODUCTS = [
-  // --- PLANTILLAS ---
   {
     id: 1,
     slug: 'plantilla-perforada',
-    name: 'Plantilla para Calzado Perforada',
+    name: 'Plantilla perforada',
     category: 'plantillas',
-    price: 8500,
-    originalPrice: 12000,
-    description: 'Plantilla ortopédica perforada de alta calidad. Diseñada para máxima ventilación y confort durante todo el día. Fabricada con materiales premium que absorben el impacto y reducen la fatiga.',
-    features: ['Alta ventilación', 'Absorción de impacto', 'Antibacterial', 'Lavable'],
-    images: [
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
-      'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80',
-      'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&q=80',
-    ],
-    variants: {
-      type: 'size',
-      sizes: ADULT_SIZES,
-    },
-    badge: 'Más vendido',
-    rating: 4.8,
-    reviews: 124,
+    description: 'Plantilla de reemplazo perforada para calzado.',
+    variants: { type: 'size', sizes: ADULT_SIZES },
   },
   {
     id: 2,
     slug: 'plantilla-tenis',
-    name: 'Plantilla de Tenis',
+    name: 'Plantilla para tenis',
     category: 'plantillas',
-    price: 9500,
-    originalPrice: null,
-    description: 'Plantilla especializada para calzado deportivo y de tenis. Proporciona soporte de arco superior y amortiguación para actividad física intensa. Tecnología de espuma de memoria que se adapta a tu pie.',
-    features: ['Soporte de arco', 'Memoria de forma', 'Anti-fatiga', 'Para uso deportivo'],
-    images: [
-      'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&q=80',
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
-    ],
-    variants: {
-      type: 'size',
-      sizes: ADULT_SIZES,
-    },
-    badge: null,
-    rating: 4.6,
-    reviews: 89,
+    description: 'Plantilla de reemplazo para tenis.',
+    variants: { type: 'size', sizes: ADULT_SIZES },
   },
   {
     id: 3,
     slug: 'plantilla-negra',
-    name: 'Plantilla Negra',
+    name: 'Plantilla negra',
     category: 'plantillas',
-    price: 6500,
-    originalPrice: 8000,
-    description: 'Plantilla negra versátil disponible en tallas para pie pequeño y pie grande. Material de alta densidad que se mantiene firme y proporciona soporte constante. Ideal para uso diario.',
-    features: ['Doble rango de tallas', 'Alta densidad', 'Uso diario', 'Color negro elegante'],
-    images: [
-      'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&q=80',
-      'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80',
-    ],
+    description: 'Plantilla negra en tallas pequeñas y grandes.',
     variants: {
       type: 'size-dual',
       sizeGroups: [
-        { label: 'Pie Pequeño', sizes: KIDS_SIZES },
-        { label: 'Pie Grande', sizes: ADULT_SIZES },
+        { label: 'Tallas pequeñas', sizes: KIDS_SIZES },
+        { label: 'Tallas grandes', sizes: ADULT_SIZES },
       ],
     },
-    badge: 'Oferta',
-    rating: 4.5,
-    reviews: 67,
   },
-
-  // --- ANTIDESLIZANTE ---
   {
     id: 4,
     slug: 'antideslizante',
-    name: 'Antideslizante para Calzado',
+    name: 'Protector antideslizante',
     category: 'antideslizante',
-    price: 7000,
-    originalPrice: null,
-    description: 'Protector antideslizante de alta resistencia para la suela de tu calzado. Aumenta la tracción en superficies lisas y húmedas. Fácil aplicación y larga durabilidad.',
-    features: ['Alta tracción', 'Resistente al agua', 'Fácil aplicación', 'Talla única'],
-    images: [
-      'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&q=80',
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
-    ],
-    variants: {
-      type: 'none',
-    },
-    badge: 'Nuevo',
-    rating: 4.7,
-    reviews: 43,
+    description: 'Protector para la suela. Consultá la compatibilidad y la forma de aplicación.',
+    variants: { type: 'none' },
   },
-
-  // --- TINTES ---
   {
     id: 5,
     slug: 'tinte-calzado',
-    name: 'Tinte para Calzado',
+    name: 'Tinte para calzado',
     category: 'tintes',
-    price: 15000,
-    originalPrice: 18000,
-    description: 'Tinte profesional para calzado de cuero y materiales sintéticos. Fórmula de larga duración que penetra profundamente en el material para un acabado uniforme y brillante. Resistente al agua y al desgaste.',
-    features: ['24 colores disponibles', 'Larga duración', 'Resistente al agua', 'Para cuero y sintético'],
-    images: [
-      'https://images.unsplash.com/photo-1558171813-0776d2589d1f?w=600&q=80',
-      'https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=600&q=80',
-    ],
-    variants: {
-      type: 'color',
-      colors: TINT_COLORS,
-    },
-    badge: '24 colores',
-    rating: 4.9,
-    reviews: 201,
+    description: 'Para renovar el color del calzado. Antes de pedirlo, indicá el material para confirmar cuál opción te sirve.',
+    variants: { type: 'color', colors: TINT_COLORS },
   },
-
-  // --- ESMALTES ---
   {
     id: 6,
     slug: 'esmalte-calzado',
-    name: 'Esmalte para Calzado',
+    name: 'Esmalte para calzado',
     category: 'esmaltes',
-    price: 12000,
-    originalPrice: null,
-    description: 'Esmalte de alta calidad para restaurar y proteger el calzado. Proporciona un acabado brillante y uniforme que protege contra la humedad y el desgaste diario. Fórmula de secado rápido.',
-    features: ['Acabado brillante', 'Secado rápido', 'Protección UV', 'Aplicación fácil'],
-    images: [
-      'https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=600&q=80',
-      'https://images.unsplash.com/photo-1558171813-0776d2589d1f?w=600&q=80',
-    ],
-    variants: {
-      type: 'color',
-      colors: ENAMEL_COLORS,
-    },
-    badge: null,
-    rating: 4.4,
-    reviews: 58,
+    description: 'Esmalte para el acabado del calzado. Consultá qué materiales admite.',
+    variants: { type: 'color', colors: ENAMEL_COLORS },
   },
 ];
 
-// Formatea precio en COP
-export const formatPrice = (price) => {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(price);
-};
-
-// Obtiene productos por categoría
-export const getProductsByCategory = (categoryId) => {
-  return PRODUCTS.filter(p => p.category === categoryId);
-};
-
-// Obtiene producto por ID
-export const getProductById = (id) => {
-  return PRODUCTS.find(p => p.id === Number(id));
-};
-
-// Obtiene producto por slug
-export const getProductBySlug = (slug) => {
-  return PRODUCTS.find(p => p.slug === slug);
-};
+export function findProduct(idOrSlug) {
+  return PRODUCTS.find(product => String(product.id) === idOrSlug || product.slug === idOrSlug);
+}

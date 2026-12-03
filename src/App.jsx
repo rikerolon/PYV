@@ -1,56 +1,43 @@
-// ========================================
-// APP — Rutas y layout principal
-// ========================================
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { ToastProvider } from './components/Toast';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import Login from './pages/Login';
+import Wholesale from './pages/Wholesale';
 
-// Layout principal compartido
-const Layout = ({ children }) => (
-  <div className="flex flex-col min-h-screen">
-    <Navbar />
-    <main className="flex-1">
-      {children}
-    </main>
-    <Footer />
-  </div>
-);
+function ProductRoute() {
+  const { id } = useParams();
+  return <ProductDetail key={id} id={id} />;
+}
 
-const App = () => {
+function StoreRoutes() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/productos" element={<Products />} />
-              <Route path="/producto/:id" element={<ProductDetail />} />
-              <Route path="/carrito" element={<Cart />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/login" element={<Login />} />
-              {/* 404 */}
-              <Route path="*" element={
-                <div className="max-w-7xl mx-auto px-4 py-32 text-center">
-                  <p className="font-display text-8xl text-gray-200 mb-4">404</p>
-                  <p className="text-gray-400 mb-8">Página no encontrada</p>
-                  <a href="/" className="btn-primary">Ir al inicio</a>
-                </div>
-              } />
-            </Routes>
-          </Layout>
-        </ToastProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <>
+      <a className="skip-link" href="#contenido">Ir al contenido</a>
+      <Navbar />
+      <main id="contenido">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/productos" element={<Products />} />
+          <Route path="/producto/:id" element={<ProductRoute />} />
+          <Route path="/carrito" element={<Cart />} />
+          <Route path="/checkout" element={<Navigate replace to="/carrito" />} />
+          <Route path="/login" element={<Navigate replace to="/productos" />} />
+          <Route path="/mayoreo" element={<Wholesale />} />
+          <Route path="*" element={<div className="container page"><h1>Página no encontrada</h1><Link to="/productos" className="button">Ver catálogo</Link></div>} />
+        </Routes>
+      </main>
+      <Footer />
+    </>
   );
-};
+}
 
-export default App;
+export default function App() {
+  return <BrowserRouter><StoreRoutes /></BrowserRouter>;
+}
