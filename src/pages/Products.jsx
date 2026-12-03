@@ -1,112 +1,77 @@
-// ========================================
-// PÁGINA DE PRODUCTOS
-// ========================================
-import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { PRODUCTS } from '../data/products';
+import { Link, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
-import FilterPanel from '../components/FilterPanel';
+import { CATEGORIES, PRODUCTS } from '../data/products';
 
-const Products = () => {
-  const [searchParams] = useSearchParams();
-  const [filters, setFilters] = useState({
-    category: searchParams.get('cat') || '',
-    priceRange: null,
-    q: searchParams.get('q') || '',
+function normalize(text) {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
+export default function Products() {
+  const [params, setParams] = useSearchParams();
+  const category = CATEGORIES.find(item => item.id === params.get('cat'));
+  const query = params.get('q') ?? '';
+  const words = normalize(query.trim()).split(/\s+/);
+  const products = PRODUCTS.filter(product => {
+    const group = CATEGORIES.find(item => item.id === product.category);
+    const colors = product.variants.colors?.map(color => color.name).join(' ') ?? '';
+    const searchable = normalize(`${product.name} ${product.description} ${group.label} ${colors}`);
+    return (!category || product.category === category.id) && words.every(word => searchable.includes(word));
   });
-  const [sort, setSort] = useState('default');
 
-  // Actualiza filtros si cambia la URL
-  useEffect(() => {
-    setFilters(f => ({
-      ...f,
-      category: searchParams.get('cat') || '',
-      q: searchParams.get('q') || '',
-    }));
-  }, [searchParams]);
-
-  // Filtrado y ordenamiento
-  const filteredProducts = useMemo(() => {
-    let result = [...PRODUCTS];
-
-    if (filters.category) {
-      result = result.filter(p => p.category === filters.category);
-    }
-    if (filters.q) {
-      const q = filters.q.toLowerCase();
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-      );
-    }
-    if (filters.priceRange) {
-      result = result.filter(p =>
-        p.price >= filters.priceRange.min && p.price <= filters.priceRange.max
-      );
-    }
-
-    // Ordenamiento
-    if (sort === 'price-asc') result.sort((a, b) => a.price - b.price);
-    if (sort === 'price-desc') result.sort((a, b) => b.price - a.price);
-    if (sort === 'rating') result.sort((a, b) => b.rating - a.rating);
-
-    return result;
-  }, [filters, sort]);
+  function search(nextQuery) {
+    const next = new URLSearchParams(params);
+    if (nextQuery) next.set('q', nextQuery);
+    else next.delete('q');
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
-      {/* Cabecera */}
-      <div className="mb-8">
-        <p className="text-brand-red text-xs tracking-[0.3em] uppercase font-semibold mb-1">Catálogo</p>
-        <h1 className="section-title">PRODUCTOS</h1>
-        {filters.q && (
-          <p className="text-gray-500 text-sm mt-2">
-            Resultados para: <strong className="text-gray-800">"{filters.q}"</strong>
-          </p>
-        )}
-      </div>
-
-      {/* Filtros mobile + Ordenar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <FilterPanel filters={filters} onChange={setFilters} />
-        <div className="flex items-center gap-3 ml-auto">
-          <span className="text-sm text-gray-500">{filteredProducts.length} productos</span>
-          <select
-            value={sort}
-            onChange={e => setSort(e.target.value)}
-            className="input-base text-sm pr-8"
-          >
-            <option value="default">Orden por defecto</option>
-            <option value="price-asc">Precio: menor a mayor</option>
-            <option value="price-desc">Precio: mayor a menor</option>
-            <option value="rating">Mejor valorados</option>
-          </select>
+    <div className="container page catalog-page">
+      <div className="catalog-heading">
+        <div>
+          {category && <Link className="text-link catalog-parent" to="/productos">Catálogo</Link>}
+          <h1>{category?.label ?? 'Catálogo'}</h1>
+          <p className="intro">{category?.summary ?? 'Encontrá insumos para restaurar el color, proteger la suela o cambiar las plantillas.'}</p>
         </div>
+        <Link className="button secondary" to="/mayoreo">Compras al por mayor</Link>
       </div>
 
-      <div className="flex gap-8">
-        {/* Panel de filtros desktop */}
-        <FilterPanel filters={filters} onChange={setFilters} />
+      <div className="catalog-tools">
+        <label className="catalog-search">
+          Buscar en el catálogo
+          <input type="search" placeholder="Ej. plantilla para tenis o tinte negro" value={query} onChange={event => search(event.target.value)} />
+        </label>
+        <nav className="category-pills" aria-label="Categorías del catálogo">
+          {[{ id: '', label: 'Todos' }, ...CATEGORIES].map(item => {
+            const next = new URLSearchParams(params);
+            if (item.id) next.set('cat', item.id);
+            else next.delete('cat');
+            const active = (category?.id ?? '') === item.id;
+            return (
+              <Link key={item.id} className={active ? 'selected' : ''} aria-current={active ? 'true' : undefined}
+                to={{ pathname: '/productos', search: next.toString() }} preventScrollReset>
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
-        {/* Grid de productos */}
-        <div className="flex-1">
-          {filteredProducts.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-5xl mb-4">🔍</p>
-              <h3 className="font-display text-2xl text-gray-400 mb-2">SIN RESULTADOS</h3>
-              <p className="text-gray-400 text-sm">Intenta con otros filtros o términos de búsqueda.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredProducts.map(p => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          )}
+      <div className="catalog-results">
+        <p role="status">{products.length === 1 ? '1 producto' : `${products.length} productos`}</p>
+        {!!products.length && <p className="photo-note">Imágenes ilustrativas</p>}
+      </div>
+      {products.length ? (
+        <div className="product-grid">
+          {products.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}
         </div>
-      </div>
+      ) : (
+        <div className="panel empty-state">
+          <h2>No encontramos productos</h2>
+          <p>Probá con otro nombre o repasá el catálogo completo.</p>
+          <Link className="button" to="/productos">Limpiar filtros</Link>
+        </div>
+      )}
     </div>
   );
-};
-
-export default Products;
+}

@@ -1,79 +1,39 @@
-// ========================================
-// CONTEXTO DEL CARRITO — Zustand Store
-// ========================================
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { findProduct } from '../data/products';
 
-const useCartStore = create(
-  persist(
-    (set, get) => ({
-      items: [],
+function itemKey(product, variant) {
+  return JSON.stringify([product.id, variant?.type ?? null, variant?.value ?? null]);
+}
 
-      // Añadir item al carrito
-      addItem: (product, variant = null, quantity = 1) => {
-        const { items } = get();
-        // Clave única por producto + variante
-        const key = `${product.id}-${variant ? JSON.stringify(variant) : 'default'}`;
-        const existing = items.find(i => i.key === key);
-
-        if (existing) {
-          set({
-            items: items.map(i =>
-              i.key === key ? { ...i, quantity: i.quantity + quantity } : i
-            ),
-          });
-        } else {
-          set({
-            items: [
-              ...items,
-              {
-                key,
-                product,
-                variant,
-                quantity,
-              },
-            ],
-          });
-        }
-      },
-
-      // Eliminar item del carrito
-      removeItem: (key) => {
-        set({ items: get().items.filter(i => i.key !== key) });
-      },
-
-      // Actualizar cantidad
-      updateQuantity: (key, quantity) => {
-        if (quantity <= 0) {
-          get().removeItem(key);
-          return;
-        }
-        set({
-          items: get().items.map(i =>
-            i.key === key ? { ...i, quantity } : i
-          ),
-        });
-      },
-
-      // Vaciar carrito
-      clearCart: () => set({ items: [] }),
-
-      // Total de items
-      get itemCount() {
-        return get().items.reduce((acc, i) => acc + i.quantity, 0);
-      },
-
-      // Subtotal
-      get subtotal() {
-        return get().items.reduce(
-          (acc, i) => acc + i.product.price * i.quantity, 0
-        );
-      },
+export default create(persist(
+  set => ({
+    items: [],
+    addItem: (product, variant, quantity) => set(state => {
+      const key = itemKey(product, variant);
+      if (state.items.some(item => item.key === key)) {
+        return { items: state.items.map(item => item.key === key ? { ...item, quantity: item.quantity + quantity } : item) };
+      }
+      return { items: [...state.items, { key, product, variant, quantity }] };
     }),
-    {
-      name: 'pyv-cart', // clave en localStorage
-    }
-  )
-);
-
-export default useCartStore;
+    removeItem: key => set(state => ({ items: state.items.filter(item => item.key !== key) })),
+    updateQuantity: (key, quantity) => set(state => ({
+      items: state.items.map(item => item.key === key ? { ...item, quantity } : item),
+    })),
+  }),
+  {
+    name: 'pyv-cart',
+    version: 1,
+    migrate: saved => {
+      const items = new Map();
+      for (const item of saved?.items ?? []) {
+        const product = findProduct(String(item.product?.id));
+        if (!product || !Number.isSafeInteger(item.quantity) || item.quantity < 1) continue;
+        const variant = item.variant ? { type: item.variant.type, value: String(item.variant.value) } : null;
+        const key = itemKey(product, variant);
+        items.set(key, { key, product, variant, quantity: (items.get(key)?.quantity ?? 0) + item.quantity });
+      }
+      return { items: [...items.values()] };
+    },
+  },
+));
