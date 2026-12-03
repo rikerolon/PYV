@@ -16,7 +16,8 @@ Copiá `.env.example` a `.env.local` para probar los enlaces comerciales con los
 
 - `src/data/products.js` contiene las categorías, fichas, tallas y colores.
 - `src/index.css` concentra la paleta y los estilos.
-- `src/assets/cuidado-del-calzado.webp` es una imagen generada para ilustrar el oficio en la portada.
+- `src/assets/` contiene imágenes ilustrativas generadas para la portada, el catálogo, la guía y mayoreo. Usá fotos verificadas de PYV para representar productos y empaques reales.
+- [Referentes comerciales](docs/referentes-comerciales.md) documenta la investigación detrás del catálogo y la navegación.
 
 ## Publicación en Vercel
 

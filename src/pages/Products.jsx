@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import ProductCard from '../components/ProductCard';
 import { CATEGORIES, PRODUCTS } from '../data/products';
 
 function normalize(text) {
@@ -8,45 +9,69 @@ function normalize(text) {
 export default function Products() {
   const [params, setParams] = useSearchParams();
   const category = CATEGORIES.find(item => item.id === params.get('cat'));
-  const categoryId = category?.id ?? '';
   const query = params.get('q') ?? '';
-  const products = PRODUCTS.filter(product =>
-    (!categoryId || product.category === categoryId) &&
-    normalize(`${product.name} ${product.description} ${product.category}`).includes(normalize(query.trim()))
-  );
+  const words = normalize(query.trim()).split(/\s+/);
+  const products = PRODUCTS.filter(product => {
+    const group = CATEGORIES.find(item => item.id === product.category);
+    const colors = product.variants.colors?.map(color => color.name).join(' ') ?? '';
+    const searchable = normalize(`${product.name} ${product.description} ${group.label} ${colors}`);
+    return (!category || product.category === category.id) && words.every(word => searchable.includes(word));
+  });
 
-  function setFilter(key, value) {
-    const updated = new URLSearchParams(params);
-    if (value) updated.set(key, value);
-    else updated.delete(key);
-    setParams(updated, { replace: true });
+  function search(nextQuery) {
+    const next = new URLSearchParams(params);
+    if (nextQuery) next.set('q', nextQuery);
+    else next.delete('q');
+    setParams(next, { replace: true, preventScrollReset: true });
   }
 
   return (
-    <div className="container page">
-      <h1>{category?.label ?? 'Catálogo'}</h1>
-      <p className="intro">Elegí un producto para consultar su precio y disponibilidad.</p>
-      <div className="catalog-filters">
-        <label>Buscar producto <input type="search" value={query} onChange={event => setFilter('q', event.target.value)} /></label>
-        <label>Categoría
-          <select value={categoryId} onChange={event => setFilter('cat', event.target.value)}>
-            <option value="">Todas</option>
-            {CATEGORIES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-          </select>
+    <div className="container page catalog-page">
+      <div className="catalog-heading">
+        <div>
+          {category && <Link className="text-link catalog-parent" to="/productos">Catálogo</Link>}
+          <h1>{category?.label ?? 'Catálogo'}</h1>
+          <p className="intro">{category?.summary ?? 'Encontrá insumos para restaurar el color, proteger la suela o cambiar las plantillas.'}</p>
+        </div>
+        <Link className="button secondary" to="/mayoreo">Compras al por mayor</Link>
+      </div>
+
+      <div className="catalog-tools">
+        <label className="catalog-search">
+          Buscar en el catálogo
+          <input type="search" placeholder="Ej. plantilla para tenis o tinte negro" value={query} onChange={event => search(event.target.value)} />
         </label>
+        <nav className="category-pills" aria-label="Categorías del catálogo">
+          {[{ id: '', label: 'Todos' }, ...CATEGORIES].map(item => {
+            const next = new URLSearchParams(params);
+            if (item.id) next.set('cat', item.id);
+            else next.delete('cat');
+            const active = (category?.id ?? '') === item.id;
+            return (
+              <Link key={item.id} className={active ? 'selected' : ''} aria-current={active ? 'true' : undefined}
+                to={{ pathname: '/productos', search: next.toString() }} preventScrollReset>
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="catalog-results">
+        <p role="status">{products.length === 1 ? '1 producto' : `${products.length} productos`}</p>
+        {!!products.length && <p className="photo-note">Imágenes ilustrativas</p>}
       </div>
       {products.length ? (
         <div className="product-grid">
-          {products.map(product => (
-            <Link className="catalog-card product-card" key={product.id} to={`/producto/${product.slug}`}>
-              <p className="product-category">{CATEGORIES.find(item => item.id === product.category).label}</p>
-              <h2>{product.name}</h2>
-              <p>{product.description}</p>
-              <span className="text-link">Ver producto</span>
-            </Link>
-          ))}
+          {products.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}
         </div>
-      ) : <p role="status">No encontramos productos. Probá con otra búsqueda o categoría.</p>}
+      ) : (
+        <div className="panel empty-state">
+          <h2>No encontramos productos</h2>
+          <p>Probá con otro nombre o repasá el catálogo completo.</p>
+          <Link className="button" to="/productos">Limpiar filtros</Link>
+        </div>
+      )}
     </div>
   );
 }

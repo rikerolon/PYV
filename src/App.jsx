@@ -7,6 +7,7 @@ import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
 import Wholesale from './pages/Wholesale';
+import Guide from './pages/Guide';
 
 function ProductRoute() {
   const { id } = useParams();
@@ -30,6 +31,7 @@ function StoreRoutes() {
           <Route path="/checkout" element={<Navigate replace to="/carrito" />} />
           <Route path="/login" element={<Navigate replace to="/productos" />} />
           <Route path="/mayoreo" element={<Wholesale />} />
+          <Route path="/guia" element={<Guide />} />
           <Route path="*" element={<div className="container page"><h1>Página no encontrada</h1><Link to="/productos" className="button">Ver catálogo</Link></div>} />
         </Routes>
       </main>

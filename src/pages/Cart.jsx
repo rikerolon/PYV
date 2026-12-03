@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ContactAction from '../components/ContactAction';
+import { imageFor } from '../data/imagery';
 import useCartStore from '../context/CartContext';
 
 export default function Cart() {
@@ -18,7 +19,10 @@ export default function Cart() {
           <ul className="order-list">
             {items.map(({ key, product, variant, quantity }) => (
               <li key={key} className="panel order-row">
-                <div><strong>{product.name}</strong>{variant && <p className="muted">{variant.type === 'size' ? 'Talla' : 'Color'} {variant.value}</p>}</div>
+                <div className="order-item">
+                  <img src={imageFor(product.slug)} alt="" width="84" height="63" />
+                  <div><Link className="text-link" to={`/producto/${product.slug}`}>{product.name}</Link>{variant && <p className="muted">{variant.type === 'size' ? 'Talla' : 'Color'} {variant.value}</p>}</div>
+                </div>
                 <div className="actions qty">
                   <button type="button" aria-label={`Reducir cantidad de ${product.name}`} disabled={quantity === 1} onClick={() => updateQuantity(key, quantity - 1)}>−</button>
                   <span aria-label="Cantidad">{quantity}</span>

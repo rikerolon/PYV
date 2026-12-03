@@ -12,9 +12,10 @@ export default function Navbar() {
         </NavLink>
         <nav aria-label="Menú principal">
           <NavLink to="/productos">Catálogo</NavLink>
+          <NavLink to="/guia">Guía de compra</NavLink>
           <NavLink to="/mayoreo">Venta mayorista</NavLink>
-          <NavLink className="order-nav" to="/carrito">Mi pedido{count > 0 && <span className="order-count"> {count}</span>}</NavLink>
         </nav>
+        <NavLink className="order-nav" to="/carrito">Mi pedido{count > 0 && <span className="order-count"> {count}</span>}</NavLink>
       </div>
     </header>
   );

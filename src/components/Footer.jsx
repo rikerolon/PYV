@@ -9,6 +9,7 @@ export default function Footer() {
         <div><strong>PYV Renovador del Calzado</strong><p>Distribuidora familiar en Costa Rica</p></div>
         <nav aria-label="Información de PYV">
           <Link to="/productos">Catálogo</Link>
+          <Link to="/guia">Guía de compra</Link>
           <Link to="/mayoreo">Venta mayorista</Link>
           {instagramUrl && <a href={instagramUrl}>Instagram</a>}
           {contact && <a href={contact}>WhatsApp</a>}
