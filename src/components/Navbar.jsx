@@ -6,11 +6,14 @@ export default function Navbar() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <NavLink className="brand" to="/" end>PYV <span>Renovador del Calzado</span></NavLink>
+        <NavLink className="brand" to="/" end>
+          <span className="brand-mark">PYV</span>
+          <span className="brand-name">Renovador<br /> del Calzado</span>
+        </NavLink>
         <nav aria-label="Menú principal">
           <NavLink to="/productos">Catálogo</NavLink>
           <NavLink to="/mayoreo">Venta mayorista</NavLink>
-          <NavLink to="/carrito">Mi pedido{count > 0 && ` (${count})`}</NavLink>
+          <NavLink className="order-nav" to="/carrito">Mi pedido{count > 0 && <span className="order-count"> {count}</span>}</NavLink>
         </nav>
       </div>
     </header>

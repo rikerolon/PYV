@@ -5,10 +5,18 @@ Catálogo de insumos para calzado y cotizaciones por unidad o al por mayor.
 ## Desarrollo
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run build
 ```
+
+Copiá `.env.example` a `.env.local` para probar los enlaces comerciales con los datos de PYV.
+
+## Contenido del sitio
+
+- `src/data/products.js` contiene las categorías, fichas, tallas y colores.
+- `src/index.css` concentra la paleta y los estilos.
+- `src/assets/cuidado-del-calzado.webp` es una imagen generada para ilustrar el oficio en la portada.
 
 ## Publicación en Vercel
 
